@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>장비 20강 강화 기회비용 계산기</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #eee;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+    }
+    .container {
+      width: 420px;
+      background: #1c1c1c;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+    h1 {
+      font-size: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      background: #4caf50;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 14px;
+      background: #222;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .good { color: #4caf50; }
+    .bad { color: #ff5252; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔨 장비 20강 강화 기회비용 계산기</h1>
+
+    <label>현재 장비 시세 (억)</label>
+    <input type="number" id="currentPrice" placeholder="예: 120" />
+
+    <label>20강 완성 시 시세 (억)</label>
+    <input type="number" id="finalPrice" placeholder="예: 900" />
+
+    <label>현재 강화 단계</label>
+    <select id="currentLevel">
+      <option value="0">0강</option>
+      <option value="4">4강 이하</option>
+      <option value="10">10강</option>
+      <option value="14">14강</option>
+      <option value="15">15강</option>
+      <option value="19">19강</option>
+    </select>
+
+    <button onclick="calculate()">계산하기</button>
+
+    <div class="result" id="result">결과가 여기에 표시됩니다.</div>
+  </div>
+
+  <script>
+    const TOTAL_COST = 553; // 1~20강 총 기대비용 (억)
+
+    const costTable = {
+      0: 553,
+      4: 553 - 1.08,
+      10: 553 - (1.08 + 49.23),
+      14: 553 - (1.08 + 49.23 + 42.67),
+      15: 553 - (1.08 + 49.23 + 42.67 + 96),
+      19: 60
+    };
+
+    function calculate() {
+      const currentPrice = Number(document.getElementById('currentPrice').value);
+      const finalPrice = Number(document.getElementById('finalPrice').value);
+      const level = document.getElementById('currentLevel').value;
+
+      if (!currentPrice || !finalPrice) {
+        document.getElementById('result').innerHTML = '⚠ 값을 모두 입력하세요.';
+        return;
+      }
+
+      const remainingCost = costTable[level];
+      const profit = finalPrice - currentPrice - remainingCost;
+
+      let html = `남은 강화 기대비용: <b>${remainingCost.toFixed(1)}억</b><br>`;
+      html += `기대 순이익: <b>${profit.toFixed(1)}억</b><br><br>`;
+
+      if (profit > 0) {
+        html += `<span class="good">✅ 강화 추천</span>`;
+      } else {
+        html += `<span class="bad">❌ 강화 비추천</span>`;
+      }
+
+      document.getElementById('result').innerHTML = html;
+    }
+  </script>
+</body>
+</html>
